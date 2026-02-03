@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine for Muffin ❤️</title>
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255,105,180,.25), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(255,0,80,.2), transparent 45%),
+    linear-gradient(135deg,#fff0f5,#ffe4ec);
+  overflow:hidden;
+}
+
+/* Floating flowers */
+.flowers::before,
+.flowers::after{
+  content:"🌹 🌼 🌸 💖 🌷 🌼 🌹 💘 🌸 🌼";
+  position:fixed;
+  left:-20%;
+  right:-20%;
+  font-size:22px;
+  opacity:.25;
+  white-space:nowrap;
+  pointer-events:none;
+  animation: float 22s linear infinite;
+}
+.flowers::after{
+  bottom:-10px;
+  opacity:.18;
+  animation-duration:28s;
+}
+
+@keyframes float{
+  from{ transform:translateX(-10%); }
+  to{ transform:translateX(10%); }
+}
+
+.card{
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-radius:24px;
+  padding:30px;
+  width:min(480px,92vw);
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.12);
+}
+
+h1{ margin:0 0 10px; }
+
+.msg{
+  min-height:26px;
+  font-weight:600;
+  margin:10px 0 18px;
+}
+
+/* Panda animation */
+.panda{
+  font-size:64px;
+  animation: bounce 2s infinite;
+  margin-bottom:10px;
+}
+
+@keyframes bounce{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-10px); }
+}
+
+.buttons{
+  display:flex;
+  gap:14px;
+  justify-content:center;
+}
+
+button{
+  border:none;
+  padding:12px 22px;
+  border-radius:999px;
+  font-size:16px;
+  cursor:pointer;
+  transition:.15s;
+  box-shadow:0 10px 20px rgba(0,0,0,.1);
+}
+
+button:active{ transform:scale(.97); }
+
+#yes{ background:#22c55e; color:white; }
+#no{ background:#ef4444; color:white; }
+
+.tiny{
+  font-size:12px;
+  opacity:.6;
+  margin-top:16px;
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  top:-10px;
+  font-size:20px;
+  animation: fall 3s linear forwards;
+}
+@keyframes fall{
+  to{
+    transform:translateY(110vh) rotate(720deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="flowers"></div>
+
+<!-- 🎵 FREE LOVE MUSIC: "Love" by Keys of Moon -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/10/26/audio_8b9e0b8c6f.mp3?filename=love-keys-of-moon-122125.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card" id="card">
+  <div class="panda">🐼</div>
+  <h1>Muffin ❤️, will you be my Valentine? 💘</h1>
+  <p>Tap anywhere first 😌</p>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="buttons">
+    <button id="yes">Yes ✅</button>
+    <button id="no">No ❌</button>
+  </div>
+
+  <div class="tiny">— from your panda 🐼</div>
+</div>
+
+<script>
+const card = document.getElementById("card");
+const msg  = document.getElementById("msg");
+const yes  = document.getElementById("yes");
+const no   = document.getElementById("no");
+const music = document.getElementById("music");
+
+let musicStarted = false;
+let noCount = 0;
+
+const lines = [
+  "Your panda is asking 🐼",
+  "I’ll buy you McDonald’s 🍟",
+  "I’ll take you shopping if you say yes 🛍️",
+  "Okay okay 😅 choose again..."
+];
+
+// Start music on first interaction (Safari-friendly)
+document.body.addEventListener("click", () => {
+  if(!musicStarted){
+    music.play().catch(()=>{});
+    musicStarted = true;
+  }
+},{ once:true });
+
+function confettiExplosion(){
+  for(let i=0;i<60;i++){
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = ["💖","🌹","🌼","💘","✨"][Math.floor(Math.random()*5)];
+    c.style.left = Math.random()*100 + "vw";
+    c.style.animationDuration = 2 + Math.random()*2 + "s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+function yesScreen(){
+  confettiExplosion();
+  card.innerHTML = `
+    <div class="panda">🐼💃</div>
+    <h1>I love you ❤️</h1>
+    <p>It’s a date, Muffin 🌹🌼✨</p>
+  `;
+}
+
+yes.addEventListener("click", yesScreen);
+
+no.addEventListener("click", () => {
+  noCount++;
+  msg.textContent = lines[Math.min(noCount-1, lines.length-1)];
+
+  if(noCount >= 4){
+    yes.textContent = "Yes ✅";
+    no.textContent  = "Yes ✅";
+    no.style.background = "#22c55e";
+    no.onclick = yesScreen;
+  }
+});
+</script>
+</body>
+</html>
